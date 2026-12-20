@@ -86,11 +86,12 @@ let latestGachaTopic = null;
 let recentGachaIndices = [];
 
 const GROUP_THEMES = {
-    group_cafe: { name: 'カフェ・オレンジ', shortName: 'カフェ', bg: '#e67e22', color: '#ffffff' },
+    group_cafe: { name: 'カフェ・オレンジ', shortName: 'カフェ', bg: '#8d5524', color: '#ffffff' }, // より落ち着いたブラウン系
     group_ocean: { name: '海・空ブルー', shortName: '海・空', bg: '#0984e3', color: '#ffffff' },
     group_matcha: { name: '抹茶グリーン', shortName: '抹茶', bg: '#27ae60', color: '#ffffff' },
-    group_sunset: { name: '夕焼けレッド', shortName: '夕焼け', bg: '#e17055', color: '#ffffff' }
+    group_sunset: { name: '夕焼けレッド', shortName: '夕焼け', bg: '#d63031', color: '#ffffff' }  // ハッキリした赤系
 };
+
 
 const MEMBERS = {
     none: { name: '指定なし', bg: '#eeeeee', color: '#333333', group: 'all', badgeLabel: '指定なし' },
