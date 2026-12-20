@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="meta_theme_color" content="#e67e22">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="旅とグルメ掲示板">
+    <link rel="manifest" id="pwa_manifest" href="">
+    <link rel="apple-touch-icon" id="apple_touch_icon" href="">
+    <link rel="icon" href="data:,">
+    <title>旅とグルメの推しスポット掲示板</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🍽️ 旅とグルメの推しスポット掲示板 🗺️</h1>
+        <p class="subtitle">全国のおいしかったお店・料理・行ってよかった観光地を気軽に共有しよう！</p>
+        <div class="header-status-row">
+            <span id="sync_status_badge" class="sync-badge">🔄 接続準備中...</span>
+            <button type="button" id="admin_mode_btn" class="admin-mode-btn">🛡️ 管理者Googleログイン</button>
+        </div>
+
+        <div id="admin_status_bar" class="admin-login-bar" style="display: none;">
+            <div class="admin-login-inner">
+                <span id="admin_account_info" style="font-size: 0.85em; font-weight: bold;"></span>
+                <button type="button" id="admin_logout_btn" class="btn-cancel" style="padding: 5px 12px; font-size: 0.82em;">ログアウト</button>
+            </div>
+        </div>
+
+        <div class="theme-bar">
+            <label for="theme_oshi_select">🎨 画面テーマカラー：</label>
+            <select id="theme_oshi_select"></select>
+            <button type="button" id="dark_mode_btn" class="dark-toggle-btn">🌙 ダーク</button>
+        </div>
+    </header>
+
+    <!-- 📢 お知らせ・ピックアップバナー -->
+    <div id="notice_banner" class="birthday-banner" style="display: none;">
+        <div id="notice_banner_content" class="birthday-banner-text"></div>
+        <div id="notice_banner_actions" class="birthday-banner-actions"></div>
+    </div>
+
+    <!-- 未読通知バナー -->
+    <div id="unread_banner" class="unread-banner">
+        <span id="unread_banner_text">✨ 前回のアクセス以降に新しいスポット投稿があります！</span>
+        <div class="unread-banner-actions">
+            <button type="button" id="jump_unread_btn" class="unread-btn">未読の先頭へ移動</button>
+            <button type="button" id="mark_read_btn" class="unread-btn secondary">すべて既読にする</button>
+        </div>
+    </div>
+
+    <div class="utility-row">
+        <button type="button" id="toggle_rule_guide_btn" class="accordion-btn sub-accordion compact-btn">
+            <span>📖 ルール＆使い方ガイド</span>
+            <span id="toggle_rule_guide_icon">▼</span>
+        </button>
+        <button type="button" id="toggle_pwa_guide_btn" class="accordion-btn sub-accordion compact-btn">
+            <span>📱 ホーム画面アプリ化（PWA）ガイド</span>
+            <span id="toggle_pwa_guide_icon">▼</span>
+        </button>
+        <button type="button" id="toggle_stats_btn" class="accordion-btn sub-accordion compact-btn">
+            <span>📊 投稿集計を表示</span>
+            <span id="toggle_stats_icon">▼</span>
+        </button>
+        <button type="button" id="toggle_creator_guide_btn" class="accordion-btn sub-accordion compact-btn">
+            <span>👤 管理人プロフィール</span>
+            <span id="toggle_creator_guide_icon">▼</span>
+        </button>
+    </div>
+
+    <div id="rule_guide_box" class="guide-box" style="display: none;">
+        <h4>📖 ルール＆便利な使い方ガイド</h4>
+        <ul>
+            <li><strong>みんなで楽しく情報共有：</strong>名店から地元民おすすめの穴場、絶景スポットまで大歓迎です！他者の投稿やお店を過度に否定・攻撃する書き込みは禁止です。</li>
+            <li><strong>マップリンク・こだわりバッジ・アンケート：</strong>おすすめの特徴バッジは最大2つまで設定でき、Googleマップや公式サイトのURLカード、2〜4択の簡易アンケートも付けられます。</li>
+            <li><strong>編集・削除と番号振り直し：</strong>投稿時に任意のパスワードを設定すると後から編集・削除が可能です。投稿が削除されると投稿番号は自動的に1から連番で振り直されます。</li>
+            <li><strong>画像添付機能とマナー：</strong>1投稿につき1枚まで写真を添付できます（自動でリサイズ・圧縮されます）。投稿された画像はクリックで拡大でき、「📷 画像付き投稿のみ」ボタンから写真だけ一覧表示することも可能です。ご自身や周囲の方の顔・ナンバープレート・個人情報が映り込まないようご配慮いただき、他人が撮影した写真の無断転載はお控えください。</li>
+            <li><strong>禁止事項と削除対応：</strong>公序良俗に反する表現、根拠のない誹謗中傷、営利目的の宣伝・スパム行為は禁止です。ルール違反や通報が多数集まった投稿は、管理人の判断で予告なく削除する場合があります。</li>
+        </ul>
+    </div>
+
+    <div id="pwa_guide_box" class="guide-box" style="display: none;">
+        <h4>📱 スマホのホーム画面に追加（アプリ化）する方法</h4>
+        <ul>
+            <li><strong>iPhone（Safari）：</strong>画面下部の共有ボタン（四角から上矢印）をタップ →「ホーム画面に追加」を選択すると、お好みのテーマカラーアイコンでアプリのように起動できます。</li>
+            <li><strong>Android（Chrome）：</strong>右上の「⋮」メニューをタップ →「ホーム画面に追加」または「アプリをインストール」を選択してください。</li>
+            <li>画面上部の「🎨 画面テーマカラー」を切り替えると、ホーム画面アイコンの配色とラベルも自動で変化します！</li>
+        </ul>
+    </div>
+
+    <div id="creator_guide_box" class="guide-box" style="display: none;">
+        <h4>👤 管理人プロフィール・お問い合わせ</h4>
+        <ul>
+            <li><strong>管理人：</strong>マンボウ!（関西・旅行好き）</li>
+            <li><strong>ひとこと：</strong>実際に行ってよかったお店や観光地をみんなで持ち寄れる場所が欲しくて個人で作ってみました！不具合報告や機能要望もXまでお気軽にどうぞ♪</li>
+            <li style="list-style: none; margin-top: 8px;">
+                <a href="https://x.com/LL_manbou" target="_blank" rel="noopener noreferrer" class="creator-x-btn">
+                    𝕏 @LL_manbou
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div id="stats_section" class="stats-box" style="display: none;">
+        <h3 style="margin: 0; font-size: 1.05em; color: var(--theme-accent);">📊 掲示板投稿集計ダッシュボード</h3>
+        <div id="stats_grid" class="stats-grid"></div>
+    </div>
+
+    <div class="gacha-bar">
+        <div class="gacha-result" id="topic_gacha_result">🎲 <strong>今日の紹介お題ガチャ：</strong>ボタンを押すと書きやすいテーマが出ます！</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="draw_topic_gacha_btn" class="btn" style="padding: 6px 12px; font-size: 0.85em;">🎲 お題を引く</button>
+            <button type="button" id="apply_topic_gacha_btn" class="btn btn-sub" style="padding: 6px 12px; font-size: 0.85em; display: none;">このお題で書く</button>
+        </div>
+    </div>
+
+    <div id="msg_box" class="msg" style="display: none;"></div>
+
+    <button type="button" id="toggle_post_form_btn" class="accordion-btn">
+        <span>📝 新規スポット投稿フォームを開く</span>
+        <span id="toggle_post_form_icon">▼</span>
+    </button>
+
+    <div id="post_form_wrapper" class="box" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 id="form_title" style="margin: 0;">📝 スポット紹介 / リプライ</h3>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="draft_status_text" style="font-size: 0.78em; color: var(--text-sub);"></span>
+                <button type="button" id="clear_draft_btn" class="btn-small" style="margin: 0;">下書きクリア</button>
+            </div>
+        </div>
+        <form id="post_form">
+            <input type="hidden" id="edit_target_id" value="">
+
+            <div class="form-row">
+                <label>エリア・ジャンルカテゴリ：</label>
+                <select id="category_select"></select>
+            </div>
+
+            <div class="form-row">
+                <label>特徴・おすすめバッジ（最大2つまで選択可）：</label>
+                <div class="oshi-picker-area">
+                    <select id="oshi_select"></select>
+                    <div id="selected_oshi_chips" class="selected-oshi-chips"></div>
+                    <div class="oshi-picker-meta">
+                        <span id="oshi_selection_count">選択中：0 / 2 個</span>
+                        <button type="button" id="clear_oshi_btn" class="btn-small" style="display: none; margin: 0;">選択をすべて解除</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label>話題タグ（複数選択可）：</label>
+                <div id="preset_tag_chips" class="tag-chips-picker"></div>
+            </div>
+
+            <div class="form-row">
+                <label>名前（ニックネーム）：</label>
+                <input type="text" id="name_input" placeholder="例：名無しの旅人" maxlength="40" required>
+            </div>
+
+            <div class="form-row">
+                <label>店名・スポット名（任意）：</label>
+                <input type="text" id="spot_name_input" placeholder="例：〇〇カフェ 神戸店 / 〇〇展望台" maxlength="80">
+            </div>
+
+            <div class="form-row">
+                <label>返信先（リプライ先の投稿番号 ※任意）：</label>
+                <input type="number" id="reply_to_input" placeholder="例：15（空欄なら通常の投稿）">
+            </div>
+
+            <div class="form-row">
+                <label>画像添付（料理・外観・景色など ※任意）：</label>
+                <input type="file" id="image_input" accept="image/jpeg,image/png,image/gif,image/webp">
+                <div id="image_preview_wrap" class="preview-box" style="display: none;">
+                    <img id="image_preview_img" src="" alt="プレビュー">
+                    <button type="button" id="clear_image_btn" class="btn-small">選択解除</button>
+                </div>
+                <div id="existing_image_wrap" style="margin-top: 8px; display: none;">
+                    <div style="font-size: 0.85em; color: var(--text-sub); margin-bottom: 4px;">現在の添付画像：</div>
+                    <img id="existing_image_img" src="" alt="現在の画像" style="max-height: 90px; border-radius: 4px; border: 1px solid var(--input-border);">
+                    <label style="font-weight: normal; font-size: 0.85em; margin-top: 4px;">
+                        <input type="checkbox" id="remove_image_cb"> この画像を削除する
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label>感想・おすすめポイント（URLは自動でクリック可能なリンクになります）：</label>
+                <button type="button" id="wrap_spoiler_btn" class="btn-small">🙈 選択範囲を折りたたみ隠しにする</button>
+                <textarea id="comment_input" rows="4" placeholder="おいしかったメニュー、混雑具合、おすすめの時間帯、アクセスなどを自由に書いてください！" maxlength="2000" required></textarea>
+            </div>
+
+            <!-- 🗺️ Googleマップ・公式サイトリンク -->
+            <div class="form-row sub-feature-box">
+                <label class="inline-check-label">
+                    <input type="checkbox" id="enable_song_cb"> 🗺️ Googleマップ・公式サイトリンクカードを添える（任意）
+                </label>
+                <div id="song_fields_box" style="display: none; margin-top: 8px;">
+                    <input type="text" id="song_title_input" placeholder="表示名（例：〇〇カフェ Googleマップ / 公式サイト）" maxlength="100" style="margin-bottom: 6px;">
+                    <input type="url" id="song_url_input" placeholder="Googleマップやお店のURL（https://...）" maxlength="300">
+                </div>
+            </div>
+
+            <!-- 🗳️ 簡易アンケート作成 -->
+            <div class="form-row sub-feature-box">
+                <label class="inline-check-label">
+                    <input type="checkbox" id="enable_poll_cb"> 🗳️ 簡易アンケート（2〜4択投票）を付ける（任意）
+                </label>
+                <div id="poll_fields_box" style="display: none; margin-top: 8px;">
+                    <input type="text" id="poll_question_input" placeholder="アンケートの質問（例：旅行で一番重視するのは？）" maxlength="100" style="margin-bottom: 6px;">
+                    <div class="poll-options-inputs">
+                        <input type="text" id="poll_opt_1" placeholder="選択肢 1（必須）" maxlength="50">
+                        <input type="text" id="poll_opt_2" placeholder="選択肢 2（必須）" maxlength="50">
+                        <input type="text" id="poll_opt_3" placeholder="選択肢 3（任意）" maxlength="50">
+                        <input type="text" id="poll_opt_4" placeholder="選択肢 4（任意）" maxlength="50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row sub-feature-box">
+                <label class="inline-check-label">
+                    <input type="checkbox" id="is_spoiler_cb"> ⚠️ この投稿全体を「穴場・注意書き」として隠す
+                </label>
+                <div id="spoiler_label_box" style="display: none; margin-top: 8px;">
+                    <input type="text" id="spoiler_label_input" placeholder="ラベル（例：地元民だけの穴場、激辛注意など）" maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label>編集・削除用パスワード（任意）：</label>
+                <input type="password" id="pass_input" placeholder="後から自分の投稿を編集・削除したい場合に設定">
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button type="submit" id="submit_btn" class="btn">投稿する</button>
+                <button type="button" id="cancel_edit_btn" class="btn-cancel" style="display: none;">編集をキャンセル</button>
+            </div>
+            <div id="cooldown_hint" class="cooldown-hint"></div>
+        </form>
+    </div>
+
+    <button type="button" id="toggle_manage_form_btn" class="accordion-btn sub-accordion">
+        <span>🔧 投稿の編集・🗑️ 削除メニューを開く</span>
+        <span id="toggle_manage_form_icon">▼</span>
+    </button>
+
+    <div id="manage_form_wrapper" class="admin-grid" style="display: none;">
+        <div class="box">
+            <h4 style="margin-top: 0;">✏️ 投稿の編集</h4>
+            <form id="edit_load_form">
+                <div class="form-row"><input type="number" id="edit_id_input" placeholder="編集する投稿番号" required></div>
+                <div class="form-row"><input type="password" id="edit_pass_input" placeholder="投稿パスワード"></div>
+                <button type="submit" class="btn btn-sub">編集画面へ</button>
+            </form>
+            <div id="edit_mode_hint" class="admin-hint">※ 投稿時のパスワードで編集可（管理者Googleログイン中はパスワード不要）。</div>
+        </div>
+
+        <div class="box">
+            <h4 style="margin-top: 0;">🗑️ 投稿の削除</h4>
+            <form id="delete_form">
+                <div class="form-row"><input type="number" id="delete_id_input" placeholder="削除する投稿番号" required></div>
+                <div class="form-row"><input type="password" id="delete_pass_input" placeholder="投稿パスワード"></div>
+                <button type="submit" class="btn btn-sub">削除実行</button>
+            </form>
+            <div id="delete_mode_hint" class="admin-hint">※ 投稿時のパスワードで削除可（管理者Googleログイン中はパスワード不要）。</div>
+        </div>
+    </div>
+
+    <div id="pinned_section" class="pickup-box" style="display: none; border-color: #1890ff;">
+        <h3 class="pickup-title" style="color: #1890ff;">📌 運営・注目ピン留めスポット</h3>
+        <div id="pinned_list"></div>
+    </div>
+
+    <!-- 🔥 直近急上昇ピックアップ -->
+    <div id="trending_section" class="pickup-box" style="display: none; border-color: #fa541c;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 class="pickup-title" style="color: #fa541c; margin: 0;">🔥 直近注目のスポット TOP3</h3>
+            <div class="sort-tabs" id="trending_window_tabs"></div>
+        </div>
+        <div id="trending_list"></div>
+    </div>
+
+    <div id="pickup_section" class="pickup-box" style="display: none;">
+        <h3 class="pickup-title">👑 人気のスポットピックアップ（行きたい！TOP3）</h3>
+        <div id="pickup_list"></div>
+    </div>
+
+    <div class="list-header-row">
+        <h2 id="list-top" style="margin: 0;">💬 スポット投稿一覧</h2>
+        <div class="sort-tabs" id="sort_tabs">
+            <button type="button" class="sort-tab active" data-sort="newest">🕒 新着順</button>
+            <button type="button" class="sort-tab" data-sort="trending">🔥 急上昇順</button>
+            <button type="button" class="sort-tab" data-sort="likes">❤️ 行きたい！順</button>
+            <button type="button" class="sort-tab" data-sort="replies">💬 返信が多い順</button>
+            <button type="button" class="sort-tab" data-sort="bookmarks">🔖 ブックマーク</button>
+        </div>
+    </div>
+
+    <div id="category_tabs" class="tabs"></div>
+
+    <form id="search_form" class="search-box">
+        <input type="text" id="search_q_input" placeholder="🔍 キーワード検索（店名・エリア・本文）">
+        <select id="search_oshi_select"></select>
+        <select id="search_tag_select"></select>
+        <div class="search-actions">
+            <button type="submit" class="btn">検索</button>
+            <button type="button" id="clear_search_btn" class="btn btn-sub" style="display: none;">解除</button>
+        </div>
+    </form>
+
+    <div class="quick-filter-bar">
+        <button type="button" id="spoiler_toggle_btn" class="toggle-pill-btn spoiler-toggle-btn">
+            🛡️ 穴場・注意書きモード：OFF（隠す）
+        </button>
+        <button type="button" id="image_toggle_btn" class="toggle-pill-btn image-toggle-btn">
+            📷 画像付き投稿のみ：OFF（写真だけ表示）
+        </button>
+        <span id="spoiler_hidden_note" class="spoiler-hidden-note" style="display: none;"></span>
+    </div>
+
+    <div class="list-meta">
+        <div id="list_count_info">読み込み中...</div>
+        <div id="search_status_info" class="search-status"></div>
+    </div>
+
+    <div id="posts_container"></div>
+
+    <nav id="pagination_nav" class="pagination" aria-label="ページ送り"></nav>
+
+    <hr style="border: 0; border-top: 1px solid var(--theme-border); margin: 20px 0;">
+
+    <div class="backup-bar">
+        <span>💾 データ管理（JSONバックアップ・一括復元）</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="export_json_btn" class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px;">JSON書き出し</button>
+            <label class="btn btn-sub" style="font-size: 0.85em; padding: 6px 12px; cursor: pointer;">
+                JSON読み込み
+                <input type="file" id="import_json_input" accept=".json,application/json" style="display: none;">
+            </label>
+        </div>
+    </div>
+
+    <!-- ⬆️ 上へ戻るボタン -->
+    <div style="text-align: center; margin: 16px 0;">
+        <button type="button" id="back_to_top_btn" class="btn btn-sub" style="padding: 8px 18px; font-size: 0.9em;">⬆️ ページの先頭へ戻る</button>
+    </div>
+
+    <div id="reply_preview_tooltip" class="reply-preview-tooltip"></div>
+
+    <!-- 📸 画像拡大ライトボックスモーダル -->
+    <div id="image_lightbox_modal" class="lightbox-modal" style="display: none;" role="dialog" aria-modal="true">
+        <button type="button" id="lightbox_close_btn" class="lightbox-close-btn" title="閉じる">×</button>
+        <img id="lightbox_img" src="" alt="拡大画像">
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
