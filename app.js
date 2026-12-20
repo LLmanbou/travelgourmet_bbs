@@ -529,7 +529,7 @@ function syncAdminModeUI(userEmail = '') {
     }
 }
 
-const GOOGLE_WEB_CLIENT_ID = "657971136124-4338b58v4pdh9hautgl6121ujgpbu1cb.apps.googleusercontent.com";
+const GOOGLE_WEB_CLIENT_ID = "657971136124-8l2totvmthchhkmfh90k67etcsaut8fe.apps.googleusercontent.com";
 let isGsiInitialized = false;
 
 async function handleAdminGoogleLogin() {
