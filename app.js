@@ -16,7 +16,7 @@ const FIREBASE_CONFIG = {
 };
 
 
-const RECAPTCHA_ENTERPRISE_SITE_KEY = "";
+const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LfTZUwuAAAAAG5IlluJdHbOwuGdqdhaMO2t2Fvt";
 
 const ADMIN_EMAILS = [
     "gakuinyarou@gmail.com"
