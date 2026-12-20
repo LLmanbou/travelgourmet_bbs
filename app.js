@@ -5,15 +5,16 @@ import { getAuth, GoogleAuthProvider, signInWithCredential, signOut, onAuthState
 
 // ★ Firebaseは後で新規プロジェクトを作成して差し替えます（空のままなら自動でローカル保存モードで動きます）
 const FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    databaseURL: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: "",
-    measurementId: ""
+    apiKey: "AIzaSyCUqqpgUhFxGtRDdmSSRPI58BP25v9VZVY",
+    authDomain: "travelgourmet-bbs.firebaseapp.com",
+    databaseURL: "https://travelgourmet-bbs-default-rtdb.firebaseio.com",
+    projectId: "travelgourmet-bbs",
+    storageBucket: "travelgourmet-bbs.firebasestorage.app",
+    messagingSenderId: "657971136124",
+    appId: "1:657971136124:web:25837cf8e532c3da592bf9",
+    measurementId: "G-XRWT4GE3ZM"
 };
+
 
 const RECAPTCHA_ENTERPRISE_SITE_KEY = "";
 
